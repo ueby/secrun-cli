@@ -1,15 +1,16 @@
 #!/bin/sh
 # shellcheck shell=sh
 #
-# Teste de integração executado DENTRO de um container Debian/Ubuntu/Alpine.
+# Teste de integração executado DENTRO de um container Debian/Ubuntu/Alpine/
+# Amazon Linux.
 # Pré-requisitos (preparados pelo workflow ou por `make e2e-install`), acessíveis
 # via rede do host:
 #   - artefatos do GoReleaser servidos em $SECRUN_INSTALL_BASE_URL
 #   - Secrets Manager falso (test/fakesm) em $AWS_ENDPOINT_URL_SECRETS_MANAGER
 #
-# Valida: dependências mínimas da distro, install.sh (curl no Debian, wget do
-# busybox no Alpine), checksum, binário correto para a arquitetura e o fluxo
-# completo do `secrun run`.
+# Valida: dependências mínimas da distro, install.sh (curl no Debian e no
+# Amazon Linux, wget do busybox no Alpine), checksum, binário correto para a
+# arquitetura e o fluxo completo do `secrun run`.
 set -eu
 
 log() { printf '\n==> %s\n' "$*"; }
@@ -23,6 +24,21 @@ if command -v apt-get >/dev/null 2>&1; then
 	DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl >/dev/null
 elif command -v apk >/dev/null 2>&1; then
 	log "Alpine: usando o wget do busybox (sem pacotes extras)"
+elif command -v dnf >/dev/null 2>&1 || command -v yum >/dev/null 2>&1; then
+	pm=$(command -v dnf >/dev/null 2>&1 && echo dnf || echo yum)
+	log "Amazon Linux/RHEL: sem tar/gzip o instalador falha antes do download, com a dica do $pm"
+	if out=$(sh /install.sh 2>&1); then
+		echo "install.sh deveria falhar sem tar/gzip" >&2
+		exit 1
+	fi
+	echo "$out"
+	echo "$out" | grep -q "$pm install -y tar gzip" || { echo "faltou a dica '$pm install -y tar gzip'" >&2; exit 1; }
+	if echo "$out" | grep -q 'SHA-256'; then
+		echo "a checagem de ferramentas deveria ocorrer antes do download" >&2
+		exit 1
+	fi
+	log "$pm: instalando tar, gzip e util-linux (su, usado no teste sem root)"
+	"$pm" install -y -q tar gzip util-linux >/dev/null
 else
 	echo "distro não suportada pelo teste" >&2
 	exit 1
