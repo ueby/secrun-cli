@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1](https://github.com/ueby/secrun-cli/compare/v0.2.0...v0.2.1) (2026-11-28)
+
+### Bug Fixes
+
+* **install:** verifica tar e gzip antes do download e suporta Amazon Linux ([#12](https://github.com/ueby/secrun-cli/issues/12)) ([c1e5468](https://github.com/ueby/secrun-cli/commit/c1e5468f42415056b2b2e6aaa5fd9d422036ab40))
+
 ## [0.2.0](https://github.com/ueby/secrun-cli/compare/v0.1.0...v0.2.0) (2026-11-28)
 
 ### Features
