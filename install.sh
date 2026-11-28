@@ -133,13 +133,38 @@ detect_arch() {
 	fi
 }
 
+# pkg_install_hint imprime o comando que instala os pacotes informados com o
+# gerenciador de pacotes da distro (Alpine, Debian/Ubuntu, Amazon Linux/RHEL...).
+pkg_install_hint() {
+	if command -v apk >/dev/null 2>&1; then
+		echo "apk add --no-cache $*"
+	elif command -v apt-get >/dev/null 2>&1; then
+		echo "apt-get update && apt-get install -y --no-install-recommends $*"
+	elif command -v dnf >/dev/null 2>&1; then
+		echo "dnf install -y $*"
+	elif command -v yum >/dev/null 2>&1; then
+		echo "yum install -y $*"
+	elif command -v zypper >/dev/null 2>&1; then
+		echo "zypper install -y $*"
+	elif command -v brew >/dev/null 2>&1; then
+		echo "brew install $*"
+	else
+		echo "instale com o gerenciador de pacotes do sistema: $*"
+	fi
+}
+
+# detect_tools verifica, ANTES de qualquer download, todas as ferramentas
+# necessárias e lista de uma vez as que faltarem (ex.: as imagens de
+# container do Amazon Linux não trazem tar nem gzip; issue #11).
 detect_tools() {
+	_dt_missing=""
+
 	if command -v curl >/dev/null 2>&1; then
 		DOWNLOADER="curl"
 	elif command -v wget >/dev/null 2>&1; then
 		DOWNLOADER="wget"
 	else
-		fail "curl ou wget é necessário (Debian/Ubuntu: apt-get install -y ca-certificates curl)"
+		_dt_missing="$_dt_missing ca-certificates curl"
 	fi
 
 	if command -v sha256sum >/dev/null 2>&1; then
@@ -147,8 +172,24 @@ detect_tools() {
 	elif command -v shasum >/dev/null 2>&1; then
 		SHA256="shasum -a 256"
 	else
-		fail "sha256sum ou shasum é necessário para validar o download"
+		_dt_missing="$_dt_missing coreutils"
 	fi
+
+	command -v tar >/dev/null 2>&1 || _dt_missing="$_dt_missing tar"
+	command -v gzip >/dev/null 2>&1 || _dt_missing="$_dt_missing gzip"
+
+	[ -z "$_dt_missing" ] && return 0
+
+	_dt_missing=${_dt_missing# }
+	log "erro: ferramentas necessárias ausentes: $_dt_missing"
+	# shellcheck disable=SC2086 # cada pacote é um argumento
+	cat >&2 <<EOF_HINT
+
+  Instale-as e execute o instalador novamente:
+    $(pkg_install_hint $_dt_missing)
+
+EOF_HINT
+	exit 1
 }
 
 # download <url> <destino>
