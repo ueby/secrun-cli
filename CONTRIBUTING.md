@@ -23,7 +23,7 @@ issue ──▶ branch ──▶ commits ──▶ pull request ──▶ CI ver
    (`Closes #12`).
 5. **CI verde.** A `main` é protegida: o merge exige todos os checks obrigatórios
    (lint, testes em Linux amd64/arm64 e macOS, govulncheck, build de todas as
-   arquiteturas, instalação em Debian/Ubuntu/Alpine, imagem Docker, CodeQL e
+   arquiteturas, instalação em Debian/Ubuntu/Alpine/Amazon Linux, imagem Docker, CodeQL e
    título do PR).
 6. **Squash merge.** É o único método permitido. O **título do PR** vira a
    mensagem do commit na `main`, e é ele que define a próxima versão.
