@@ -65,8 +65,8 @@ task/pod, o que facilita rastrear acessos no CloudTrail.
 
 ## Arquiteturas
 
-O binário é estático e publicado para Linux `amd64`, `arm64` (Graviton), `armv7`,
-`armv6`, `386`, `ppc64le`, `s390x` e `riscv64`, além de macOS `amd64`/`arm64`.
+O binário é estático e publicado para Linux `amd64`, `arm64` (Graviton), `armv7` e
+`armv6`, além de macOS `amd64`/`arm64`.
 Veja [install.md](install.md).
 
 ## Troubleshooting
