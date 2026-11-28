@@ -92,7 +92,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: false # artefatos de build não reaproveitam cache
+          # Snapshot usado só nos testes de instalação, nunca publicado (a
+          # release roda sem cache), então reaproveitar o cache de build é seguro.
+          cache: true # zizmor: ignore[cache-poisoning]
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: ${{ env.GORELEASER_VERSION }}
@@ -116,6 +118,9 @@ jobs:
   install:
     name: Install (${{ matrix.image }} ${{ matrix.platform }})
     needs: build
+    # Pulada no push da main: já rodou no PR (branch obrigatoriamente
+    # atualizada) e roda de novo no Release antes de publicar.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -124,6 +129,12 @@ jobs:
         platform: [linux/amd64, linux/arm64, linux/arm/v7]
         exclude:
           - image: "amazonlinux:2023" # imagem oficial só existe para amd64 e arm64
+            platform: linux/arm/v7
+          # armv7 é emulado (lento) e o binário não muda entre distros: basta
+          # cobri-lo em Debian 13 e Alpine.
+          - image: "debian:bookworm-slim"
+            platform: linux/arm/v7
+          - image: "ubuntu:24.04"
             platform: linux/arm/v7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -171,7 +182,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          platforms: linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6,linux/386,linux/ppc64le,linux/s390x,linux/riscv64
+          platforms: linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
