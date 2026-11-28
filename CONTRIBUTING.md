@@ -114,18 +114,19 @@ dentro do pipeline. O repositório não tem `package.json` nem `node_modules`.
 
 ### Como publicar
 
-1. Em **Actions → Release → Run workflow**, na `main`, rode primeiro com
-   **dry-run** (padrão). O log do passo *semantic-release* mostra a próxima
-   versão e as notas, sem publicar nada.
-2. Rode de novo com `dry_run` desmarcado.
-3. Aprove a execução no environment **`release`**.
+1. Em **Actions → Release → Run workflow**, na `main`.
+2. Após o CI completo, aprove a execução no environment **`release`**.
 
 Pela CLI:
 
 ```bash
-gh workflow run release.yml -R ueby/secrun-cli -f dry_run=true
-gh workflow run release.yml -R ueby/secrun-cli -f dry_run=false
+gh workflow run release.yml -R ueby/secrun-cli
 ```
+
+A próxima versão é previsível pela tabela de
+[Conventional Commits](#conventional-commits): basta olhar os títulos dos PRs
+mergeados desde a última tag. Se nenhum gerar versão, o workflow termina sem
+publicar nada.
 
 ### O que acontece
 
@@ -135,7 +136,8 @@ gh workflow run release.yml -R ueby/secrun-cli -f dry_run=false
    `main` e cria a tag `vX.Y.Z`. Se nenhum commit gerar versão, o workflow
    termina sem publicar.
 3. **GoReleaser:** cria a GitHub Release com as notas do semantic-release, os
-   binários de 10 plataformas, o `checksums.txt`, o `install.sh` e a atestação
+   binários (Linux amd64/arm64/armv7/armv6 e macOS amd64/arm64), o
+   `checksums.txt`, o `install.sh` e a atestação
    de proveniência SLSA.
 4. **Imagem:** `ghcr.io/ueby/secrun:X.Y.Z` (e `X.Y`; e `X` a partir da 1.0),
    multi-arch, com SBOM e atestação.
@@ -149,7 +151,9 @@ gh workflow run release.yml -R ueby/secrun-cli -f dry_run=false
 - As notas da release (vindas das mensagens de commit) são repassadas ao
   GoReleaser por arquivo, codificadas em base64, sem interpolação em shell.
 - As versões do semantic-release e dos plugins são fixadas no workflow. Para
-  atualizá-las, edite a lista no `release.yml` e valide com um dry-run.
+  atualizá-las, edite a lista no `release.yml` e valide localmente num container
+  Node descartável, numa cópia do repositório, com
+  `npx --yes -p <pacotes> semantic-release --dry-run --no-ci`.
 - As releases são imutáveis: depois de publicadas, os artefatos não podem ser
   alterados.
 

@@ -10,8 +10,11 @@ Ele também traz certificados CA embutidos, usados só quando a imagem não tem
 
 | SO | Arquiteturas | Arquivo da release |
 |---|---|---|
-| Linux | `amd64`, `arm64` (Graviton), `armv7`, `armv6`, `386`, `ppc64le`, `s390x`, `riscv64` | `secrun_linux_<arch>.tar.gz` |
+| Linux | `amd64`, `arm64` (Graviton), `armv7`, `armv6` | `secrun_linux_<arch>.tar.gz` |
 | macOS | `amd64`, `arm64` (Apple Silicon) | `secrun_darwin_<arch>.tar.gz` |
+
+Até a v0.2.0 também eram publicados `386`, `ppc64le`, `s390x` e `riscv64`; esses
+arquivos continuam disponíveis nas releases antigas.
 
 Cada release publica também o `checksums.txt` (SHA-256), o próprio `install.sh`
 e atestações de proveniência SLSA dos arquivos.

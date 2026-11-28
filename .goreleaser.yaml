@@ -12,7 +12,8 @@ before:
   hooks:
     - go mod tidy -diff # falha se go.mod/go.sum estiverem desatualizados (não altera nada)
     - go mod verify
-    - go test ./...
+    # Sem "go test": na release, o workflow já executa o CI completo antes do
+    # GoReleaser; localmente, use "make check".
 
 builds:
   - id: secrun
@@ -30,19 +31,12 @@ builds:
     mod_timestamp: "{{ .CommitTimestamp }}" # builds reprodutíveis
     # O secrun depende de syscall.Exec, por isso Windows não é suportado.
     goos: [linux, darwin]
-    goarch: [amd64, arm64, arm, "386", ppc64le, s390x, riscv64]
+    # Plataformas publicadas: Linux amd64/arm64/armv7/armv6 e macOS amd64/arm64.
+    goarch: [amd64, arm64, arm]
     goarm: ["6", "7"]
     ignore:
       - goos: darwin
         goarch: arm
-      - goos: darwin
-        goarch: "386"
-      - goos: darwin
-        goarch: ppc64le
-      - goos: darwin
-        goarch: s390x
-      - goos: darwin
-        goarch: riscv64
 
 archives:
   - formats: [tar.gz]

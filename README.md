@@ -56,8 +56,7 @@ go install github.com/ueby/secrun-cli/cmd/secrun@latest
 > sem privilégios. Sem permissão no destino, o instalador para antes de baixar e
 > mostra os comandos corretos.
 
-O `install.sh` detecta a arquitetura (amd64, arm64, armv7, armv6, 386, ppc64le,
-s390x, riscv64), baixa somente via HTTPS, valida o SHA-256 (e, opcionalmente, um
+O `install.sh` detecta a arquitetura (amd64, arm64, armv7, armv6), baixa somente via HTTPS, valida o SHA-256 (e, opcionalmente, um
 hash fixado por você com `-s`) e instala em `/usr/local/bin`. Em **imagens Docker
 de produção**, fixe a versão e use o `install.sh` da mesma release (builds
 reprodutíveis):
@@ -211,19 +210,19 @@ make e2e-install   # testa o install.sh em container (E2E_IMAGE=alpine:3.24 E2E_
 
 | Workflow | Gatilho | O que faz |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | push em `main`, PRs, chamado pelo Release | lint (golangci-lint, gofmt, go mod tidy, shellcheck); testes com race em Linux amd64/arm64 e macOS; fuzzing; govulncheck; build de todas as arquiteturas; `install.sh` em Debian 12/13, Ubuntu 24.04 e Alpine × amd64/arm64/armv7 e Amazon Linux 2023 × amd64/arm64; build da imagem para 8 plataformas |
-| [`release.yml`](.github/workflows/release.yml) | manual (`workflow_dispatch`, dry-run por padrão), com aprovação no environment `release` | CI completo → semantic-release (versão pelos Conventional Commits, `CHANGELOG.md`, tag) → GitHub Release via GoReleaser (binários, `checksums.txt`, `install.sh`) → imagem `ghcr.io/ueby/secrun` multi-arch; atestação SLSA e SBOM |
+| [`ci.yml`](.github/workflows/ci.yml) | push em `main`, PRs, chamado pelo Release | lint (golangci-lint, gofmt, go mod tidy, shellcheck); testes com race em Linux amd64/arm64 e macOS; fuzzing; govulncheck; build de todas as arquiteturas; `install.sh` em Debian 12/13, Ubuntu 24.04, Alpine e Amazon Linux 2023 × amd64/arm64 (armv7 em Debian 13 e Alpine; só em PRs e no Release); build da imagem para amd64/arm64/armv7/armv6 |
+| [`release.yml`](.github/workflows/release.yml) | manual (`workflow_dispatch`), com aprovação no environment `release` | CI completo → semantic-release (versão pelos Conventional Commits, `CHANGELOG.md`, tag) → GitHub Release via GoReleaser (binários, `checksums.txt`, `install.sh`) → imagem `ghcr.io/ueby/secrun` multi-arch; atestação SLSA e SBOM |
 | [`pr-title.yml`](.github/workflows/pr-title.yml) | PRs | Valida o título do PR no padrão Conventional Commits (ele vira a mensagem do squash) |
 | [`codeql.yml`](.github/workflows/codeql.yml) | push, PRs, semanal | Análise estática (Go e GitHub Actions) |
 | [`scorecard.yml`](.github/workflows/scorecard.yml) | push, semanal | OpenSSF Scorecard das práticas de supply chain |
 | [`roots-check.yml`](.github/workflows/roots-check.yml) | mensal | Abre uma issue quando há certificados raiz embutidos mais novos (módulo que o Dependabot não atualiza) |
 
-Para publicar uma versão, rode o workflow **Release** (primeiro em dry-run) e
-aprove a execução no environment `release`:
+Para publicar uma versão, rode o workflow **Release** e aprove a execução no
+environment `release`. Se não houver commits que geram versão desde a última tag,
+nada é publicado:
 
 ```bash
-gh workflow run release.yml -R ueby/secrun-cli -f dry_run=true    # mostra a próxima versão
-gh workflow run release.yml -R ueby/secrun-cli -f dry_run=false   # publica
+gh workflow run release.yml -R ueby/secrun-cli
 ```
 
 O semantic-release roda via `npx` apenas dentro do pipeline; o projeto não tem

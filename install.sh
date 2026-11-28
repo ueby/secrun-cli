@@ -48,7 +48,7 @@ Uso: sh install.sh [-v versão] [-d diretório] [-a arquitetura] [-s sha256] [-h
 
   -v, --version  versão (tag) a instalar, ex.: v1.2.0   [SECRUN_INSTALL_VERSION, padrão: latest]
   -d, --dir      diretório de destino                  [SECRUN_INSTALL_DIR, padrão: /usr/local/bin]
-  -a, --arch     amd64, arm64, armv7, armv6, 386, ppc64le, s390x, riscv64
+  -a, --arch     amd64, arm64, armv7 ou armv6
                  (aceita também o formato do Docker, ex.: arm/v7)
                                                        [SECRUN_INSTALL_ARCH, padrão: detectada]
   -s, --sha256   SHA-256 esperado do arquivo .tar.gz; protege contra uma
@@ -122,11 +122,7 @@ detect_arch() {
 		armv8l) ARCH="armv7" ;; # userland 32-bit em CPU ARMv8
 		armv7* | arm/v7 | armhf | arm) ARCH="armv7" ;;
 		armv6* | arm/v6 | armel) ARCH="armv6" ;;
-		i386 | i686 | x86 | 386) ARCH="386" ;;
-		ppc64le) ARCH="ppc64le" ;;
-		s390x) ARCH="s390x" ;;
-		riscv64) ARCH="riscv64" ;;
-		*) fail "arquitetura não suportada: $ARCH" ;;
+		*) fail "arquitetura não suportada: $ARCH (suportadas: amd64, arm64, armv7, armv6)" ;;
 	esac
 	if [ "$OS" = "darwin" ] && [ "$ARCH" != "amd64" ] && [ "$ARCH" != "arm64" ]; then
 		fail "arquitetura não suportada no macOS: $ARCH"
