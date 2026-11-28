@@ -16,7 +16,7 @@ LDFLAGS  := -s -w \
 
 GOFLAGS_BUILD := -trimpath -ldflags "$(LDFLAGS)"
 PLATFORMS     := linux/amd64 linux/arm64
-DOCKER_PLATFORMS := linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6,linux/386,linux/ppc64le,linux/s390x,linux/riscv64
+DOCKER_PLATFORMS := linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6
 
 # Teste do install.sh em containers (make e2e-install E2E_IMAGE=alpine:3.24 E2E_PLATFORM=linux/arm64)
 E2E_IMAGE    ?= debian:trixie-slim
