@@ -68,7 +68,7 @@ RUN wget -qO- "https://github.com/ueby/secrun-cli/releases/download/${SECRUN_VER
       | sh -s -- -v "${SECRUN_VERSION}"
 ```
 
-Para Debian/Alpine, builds multi-stage e a imagem `ghcr.io/ueby/secrun`, veja
+Para Debian, Alpine, Amazon Linux, builds multi-stage e a imagem `ghcr.io/ueby/secrun`, veja
 **[docs/install.md](docs/install.md)**.
 
 ## Uso
@@ -171,7 +171,7 @@ CMD ["node", "dist/server.js"]
 
 Exemplos completos:
 
-- [`examples/docker/`](examples/docker): Debian, Alpine, multi-stage e GHCR
+- [`examples/docker/`](examples/docker): Debian, Alpine, Amazon Linux, multi-stage e GHCR
 - [`examples/ecs/task-definition.json`](examples/ecs/task-definition.json): ECS/Fargate
 - [`examples/eks/irsa.yaml`](examples/eks/irsa.yaml): EKS com IRSA
 - [`examples/eks/pod-identity.yaml`](examples/eks/pod-identity.yaml): EKS com Pod Identity
@@ -211,7 +211,7 @@ make e2e-install   # testa o install.sh em container (E2E_IMAGE=alpine:3.24 E2E_
 
 | Workflow | Gatilho | O que faz |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | push em `main`, PRs, chamado pelo Release | lint (golangci-lint, gofmt, go mod tidy, shellcheck); testes com race em Linux amd64/arm64 e macOS; fuzzing; govulncheck; build de todas as arquiteturas; `install.sh` em Debian 12/13, Ubuntu 24.04 e Alpine × amd64/arm64/armv7; build da imagem para 8 plataformas |
+| [`ci.yml`](.github/workflows/ci.yml) | push em `main`, PRs, chamado pelo Release | lint (golangci-lint, gofmt, go mod tidy, shellcheck); testes com race em Linux amd64/arm64 e macOS; fuzzing; govulncheck; build de todas as arquiteturas; `install.sh` em Debian 12/13, Ubuntu 24.04 e Alpine × amd64/arm64/armv7 e Amazon Linux 2023 × amd64/arm64; build da imagem para 8 plataformas |
 | [`release.yml`](.github/workflows/release.yml) | manual (`workflow_dispatch`, dry-run por padrão), com aprovação no environment `release` | CI completo → semantic-release (versão pelos Conventional Commits, `CHANGELOG.md`, tag) → GitHub Release via GoReleaser (binários, `checksums.txt`, `install.sh`) → imagem `ghcr.io/ueby/secrun` multi-arch; atestação SLSA e SBOM |
 | [`pr-title.yml`](.github/workflows/pr-title.yml) | PRs | Valida o título do PR no padrão Conventional Commits (ele vira a mensagem do squash) |
 | [`codeql.yml`](.github/workflows/codeql.yml) | push, PRs, semanal | Análise estática (Go e GitHub Actions) |
@@ -244,14 +244,14 @@ internal/awsconfig/  configuração do AWS SDK (retry, região, AssumeRole)
 internal/version/    metadados de build injetados via -ldflags
 internal/fakesm/     Secrets Manager emulado para testes
 test/                fakesm (servidor) e teste do install.sh em containers
-install.sh           instalador POSIX (Debian, Ubuntu, Alpine, macOS)
+install.sh           instalador POSIX (Debian, Ubuntu, Alpine, Amazon Linux, macOS)
 docs/                instalação, arquitetura e guia operacional
 examples/            Docker, ECS, EKS e IAM
 ```
 
 Para mais detalhes, veja:
 
-- [docs/install.md](docs/install.md): instalação em Debian/Alpine/Docker
+- [docs/install.md](docs/install.md): instalação em Debian/Alpine/Amazon Linux/Docker
 - [docs/architecture.md](docs/architecture.md): decisões de design e fluxo de execução
 - [docs/operations.md](docs/operations.md): implantação, IAM e troubleshooting
 - [SECURITY.md](SECURITY.md): modelo de ameaças e reporte de vulnerabilidades

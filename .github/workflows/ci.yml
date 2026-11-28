@@ -120,8 +120,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["debian:trixie-slim", "debian:bookworm-slim", "ubuntu:24.04", "alpine:3.24"]
+        image: ["debian:trixie-slim", "debian:bookworm-slim", "ubuntu:24.04", "alpine:3.24", "amazonlinux:2023"]
         platform: [linux/amd64, linux/arm64, linux/arm/v7]
+        exclude:
+          - image: "amazonlinux:2023" # imagem oficial só existe para amd64 e arm64
+            platform: linux/arm/v7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

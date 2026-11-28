@@ -1,7 +1,8 @@
 # Instalação
 
 O `secrun` é um binário estático (sem dependência de libc), então o mesmo
-arquivo funciona em Debian, Ubuntu, Alpine (musl), distroless e até `scratch`.
+arquivo funciona em Debian, Ubuntu, Alpine (musl), Amazon Linux, distroless e até
+`scratch`.
 Ele também traz certificados CA embutidos, usados só quando a imagem não tem
 `ca-certificates`.
 
@@ -20,7 +21,10 @@ e atestações de proveniência SLSA dos arquivos.
 O instalador detecta SO e arquitetura, baixa o arquivo da release **somente via
 HTTPS**, **valida o SHA-256** e instala em `/usr/local/bin` de forma atômica.
 Ele é POSIX `sh` puro, então funciona no `dash` (Debian/Ubuntu), no `ash` do
-busybox (Alpine) e no macOS.
+busybox (Alpine), no `bash` (Amazon Linux) e no macOS. Antes de baixar qualquer
+coisa, ele verifica as ferramentas necessárias (`curl` ou `wget`, `sha256sum`,
+`tar`, `gzip`). Se faltar alguma, mostra o comando de instalação da sua distro
+(`apt-get`, `apk`, `dnf`, `yum`...).
 
 A forma mais curta instala a versão mais recente (`-v` é opcional):
 
@@ -55,6 +59,11 @@ Requisitos de cada distro:
 |---|---|---|---|
 | Debian / Ubuntu (`-slim`) | `curl` | `sha256sum` (coreutils) | `apt-get install -y --no-install-recommends ca-certificates curl` |
 | Alpine | `wget` do busybox | `sha256sum` do busybox | nada |
+| Amazon Linux 2023 (imagem de container) | `curl` (curl-minimal) | `sha256sum` (coreutils) | `dnf install -y tar gzip` |
+| Amazon Linux 2 (imagem de container; fim do suporte em 06/2026) | `curl` | `sha256sum` | `yum install -y tar gzip` |
+
+Nas AMIs de EC2 do Amazon Linux, `tar` e `gzip` já vêm instalados; só as imagens
+de container precisam deles.
 
 ### Níveis de verificação
 
@@ -108,6 +117,27 @@ CMD ["./server"]
 ```
 
 Arquivo completo: [`examples/docker/alpine.Dockerfile`](../examples/docker/alpine.Dockerfile).
+
+### Amazon Linux
+
+A imagem de container não traz `tar` nem `gzip`: instale-os para a instalação
+e remova-os em seguida.
+
+```dockerfile
+FROM amazonlinux:2023
+
+ARG SECRUN_VERSION=v0.2.0
+RUN dnf install -y tar gzip \
+ && curl -fsSL "https://github.com/ueby/secrun-cli/releases/download/${SECRUN_VERSION}/install.sh" \
+      | sh -s -- -v "${SECRUN_VERSION}" \
+ && dnf remove -y tar gzip && dnf clean all
+
+ENTRYPOINT ["secrun", "run", "--"]
+CMD ["./server"]
+```
+
+No Amazon Linux 2, troque `dnf` por `yum`. Arquivo completo:
+[`examples/docker/amazonlinux.Dockerfile`](../examples/docker/amazonlinux.Dockerfile).
 
 ### Multi-stage (recomendado para qualquer imagem base)
 
@@ -193,7 +223,7 @@ secrun version
 ```
 
 O `install.sh` é validado no CI em `debian:trixie-slim`, `debian:bookworm-slim`,
-`ubuntu:24.04` e `alpine:3.24`, nas plataformas `linux/amd64`, `linux/arm64` e
+`ubuntu:24.04`, `alpine:3.24` e `amazonlinux:2023` (este em amd64 e arm64), nas plataformas `linux/amd64`, `linux/arm64` e
 `linux/arm/v7`. Os testes instalam o binário, verificam o checksum, conferem a
 recusa de HTTP, de versões malformadas e de hash divergente, a orientação dada a
 um usuário sem root (falha antes do download; instalação com `-d` e aviso de
