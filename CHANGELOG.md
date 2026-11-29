@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0](https://github.com/ueby/secrun-cli/compare/v0.2.1...v0.3.0) (2026-11-29)
+
+### Features
+
+* **cli:** banner ASCII na ajuda e identidade visual do repositório ([#16](https://github.com/ueby/secrun-cli/issues/16)) ([ac1faf2](https://github.com/ueby/secrun-cli/commit/ac1faf2f909c6b382e35f9660d77bad5f20e4f8d))
+
 ## [0.2.1](https://github.com/ueby/secrun-cli/compare/v0.2.0...v0.2.1) (2026-11-28)
 
 ### Bug Fixes
