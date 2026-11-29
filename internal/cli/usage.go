@@ -1,8 +1,7 @@
 package cli
 
-const usage = `secrun — injeta segredos do AWS Secrets Manager no ambiente de uma aplicação.
-
-Uso:
+// usage é a ajuda geral, exibida logo abaixo do banner (ver banner.go).
+const usage = `Uso:
   secrun <comando> [argumentos]
 
 Comandos:
