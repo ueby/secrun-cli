@@ -53,6 +53,9 @@ type App struct {
 	Exec func(argv0 string, argv, envv []string) error
 	// NewFetcher cria o SecretFetcher a partir das opções AWS.
 	NewFetcher func(ctx context.Context, opts awsconfig.Options) (SecretFetcher, error)
+	// IsTerminal informa se o writer é um terminal interativo (decide se o
+	// banner é colorido). Nil usa a detecção padrão (dispositivo de caractere).
+	IsTerminal func(io.Writer) bool
 	// ReleaseSignals, se definido, é chamado imediatamente antes do Exec para
 	// devolver aos sinais o comportamento padrão. Sem isso, um SIGTERM
 	// recebido nesse intervalo seria capturado e descartado.
@@ -84,6 +87,7 @@ func newAWSFetcher(ctx context.Context, opts awsconfig.Options) (SecretFetcher, 
 // e retorna o código de saída.
 func (a *App) Run(ctx context.Context, args []string) int {
 	if len(args) == 0 {
+		a.writeBanner(a.Stderr)
 		fmt.Fprint(a.Stderr, usage)
 		return ExitUsage
 	}
@@ -95,6 +99,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		fmt.Fprintln(a.Stdout, version.Get())
 		return ExitOK
 	case "help", "--help", "-help", "-h":
+		a.writeBanner(a.Stdout)
 		fmt.Fprint(a.Stdout, usage)
 		return ExitOK
 	default:
