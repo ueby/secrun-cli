@@ -1,5 +1,9 @@
 # secrun
 
+<p align="center">
+  <img src="docs/assets/social-preview.png" alt="secrun: injete segredos do AWS Secrets Manager como variáveis de ambiente em containers ECS/EKS" width="720">
+</p>
+
 [![CI](https://github.com/ueby/secrun-cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ueby/secrun-cli/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/ueby/secrun-cli/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ueby/secrun-cli/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ueby/secrun-cli/badge)](https://scorecard.dev/viewer/?uri=github.com/ueby/secrun-cli)
@@ -80,6 +84,11 @@ secrun help
 
 O separador `--` é obrigatório: tudo o que vem depois dele é o comando da aplicação e
 não é interpretado pelo `secrun`.
+
+`secrun help` exibe a ajuda com o banner do projeto, em verde quando a saída é um
+terminal interativo (desative com `NO_COLOR=1`). O banner nunca aparece no `run`,
+para não poluir os logs da aplicação, nem no `version`, que continua com uma única
+linha para uso em scripts.
 
 ### Flags de `run`
 
